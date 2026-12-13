@@ -3,8 +3,9 @@
 A small personal warranty organizer. Add a product you bought, and
 Warrantly works out when its warranty ends and how many days are left.
 
-This project is being built step by step. Day 1 is the app setup and
-the home screen.
+This project is being built step by step. Day 1 was the app setup and
+the home screen. Day 2 adds the add-product form with validation, and
+saved products are listed on the home screen.
 
 ## What it will do
 
