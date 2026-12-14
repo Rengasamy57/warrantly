@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { expiryDate, remainingDays, remainingText } from './warranty'
 
 type Product = {
   id: string
@@ -265,19 +266,32 @@ export default function App() {
           </div>
         ) : (
           <ul className="space-y-3">
-            {products.map((product) => (
-              <li
-                key={product.id}
-                className="rounded-2xl border border-sky-100 bg-white p-5 shadow-sm"
-              >
-                <p className="font-semibold text-slate-900">{product.name}</p>
-                <p className="mt-1 text-sm text-slate-600">
-                  {product.brand} · Bought {formatDate(product.purchaseDate)} ·{' '}
-                  {product.warrantyMonths}{' '}
-                  {product.warrantyMonths === 1 ? 'month' : 'months'} warranty
-                </p>
-              </li>
-            ))}
+            {products.map((product) => {
+              const expiry = expiryDate(
+                product.purchaseDate,
+                product.warrantyMonths,
+              )
+              const days = expiry ? remainingDays(expiry, today()) : null
+              return (
+                <li
+                  key={product.id}
+                  className="rounded-2xl border border-sky-100 bg-white p-5 shadow-sm"
+                >
+                  <p className="font-semibold text-slate-900">{product.name}</p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {product.brand} · Bought {formatDate(product.purchaseDate)} ·{' '}
+                    {product.warrantyMonths}{' '}
+                    {product.warrantyMonths === 1 ? 'month' : 'months'} warranty
+                  </p>
+                  {expiry && days !== null && (
+                    <p className="mt-2 text-sm text-slate-800">
+                      Warranty ends {formatDate(expiry)} ·{' '}
+                      <span className="font-medium">{remainingText(days)}</span>
+                    </p>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         )}
       </section>
