@@ -5,7 +5,9 @@ Warrantly works out when its warranty ends and how many days are left.
 
 This project is being built step by step. Day 1 was the app setup and
 the home screen. Day 2 adds the add-product form with validation, and
-saved products are listed on the home screen.
+saved products are listed on the home screen. Day 3 calculates the
+warranty expiry date and the days remaining, including leap years and
+short months (31 January plus 1 month ends on the last day of February).
 
 ## What it will do
 
