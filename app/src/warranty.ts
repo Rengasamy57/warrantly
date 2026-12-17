@@ -54,6 +54,17 @@ export function remainingDays(expiry: string, today: string): number | null {
   return Math.round((end.getTime() - start.getTime()) / 86_400_000)
 }
 
+export type WarrantyStatus = 'active' | 'expiring-soon' | 'expired'
+
+// Status from the days left: expired once the end date has passed,
+// expiring soon at 30 days or less (including the end day itself),
+// active otherwise.
+export function warrantyStatus(days: number): WarrantyStatus {
+  if (days < 0) return 'expired'
+  if (days <= 30) return 'expiring-soon'
+  return 'active'
+}
+
 export function remainingText(days: number): string {
   if (days > 1) return `${days} days left`
   if (days === 1) return '1 day left'
