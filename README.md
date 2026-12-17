@@ -8,6 +8,10 @@ the home screen. Day 2 adds the add-product form with validation, and
 saved products are listed on the home screen. Day 3 calculates the
 warranty expiry date and the days remaining, including leap years and
 short months (31 January plus 1 month ends on the last day of February).
+Day 4 adds a status on each product card: Active, Expiring soon
+(30 days or less left) or Expired. Day 5 adds edit and delete, with a
+confirm step before a product is deleted. Day 6 adds search by
+product name, with a clear button and a message when nothing matches.
 
 ## What it will do
 
