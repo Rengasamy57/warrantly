@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { expiryDate, remainingDays, remainingText } from './warranty'
+import {
+  expiryDate,
+  remainingDays,
+  remainingText,
+  warrantyStatus,
+} from './warranty'
+import type { WarrantyStatus } from './warranty'
 
 type Product = {
   id: string
@@ -57,6 +63,18 @@ function formatDate(value: string): string {
   })
 }
 
+const statusLabel: Record<WarrantyStatus, string> = {
+  active: 'Active',
+  'expiring-soon': 'Expiring soon',
+  expired: 'Expired',
+}
+
+const statusClass: Record<WarrantyStatus, string> = {
+  active: 'bg-green-100 text-green-800',
+  'expiring-soon': 'bg-amber-100 text-amber-800',
+  expired: 'bg-red-100 text-red-800',
+}
+
 const inputClass =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400'
 const labelClass = 'mb-1 block text-sm font-medium text-slate-800'
@@ -70,6 +88,16 @@ export default function App() {
   const [warrantyMonths, setWarrantyMonths] = useState('')
   const [errors, setErrors] = useState<FormErrors>({})
   const [savedMessage, setSavedMessage] = useState('')
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+
+  const query = search.trim().toLowerCase()
+  const visibleProducts = query
+    ? products.filter((product) =>
+        product.name.toLowerCase().includes(query),
+      )
+    : products
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(products))
@@ -99,19 +127,68 @@ export default function App() {
       return
     }
 
-    const product: Product = {
-      id: crypto.randomUUID(),
-      name: name.trim(),
-      brand: brand.trim(),
-      purchaseDate,
-      warrantyMonths: months,
+    if (editingId) {
+      setProducts((current) =>
+        current.map((product) =>
+          product.id === editingId
+            ? {
+                ...product,
+                name: name.trim(),
+                brand: brand.trim(),
+                purchaseDate,
+                warrantyMonths: months,
+              }
+            : product,
+        ),
+      )
+      setSavedMessage(`${name.trim()} updated.`)
+    } else {
+      const product: Product = {
+        id: crypto.randomUUID(),
+        name: name.trim(),
+        brand: brand.trim(),
+        purchaseDate,
+        warrantyMonths: months,
+      }
+      setProducts((current) => [product, ...current])
+      setSavedMessage(`${product.name} saved on this device.`)
     }
-    setProducts((current) => [product, ...current])
+    setEditingId(null)
     setName('')
     setBrand('')
     setPurchaseDate('')
     setWarrantyMonths('')
-    setSavedMessage(`${product.name} saved on this device.`)
+  }
+
+  function startEdit(product: Product) {
+    setEditingId(product.id)
+    setDeletingId(null)
+    setName(product.name)
+    setBrand(product.brand)
+    setPurchaseDate(product.purchaseDate)
+    setWarrantyMonths(String(product.warrantyMonths))
+    setErrors({})
+    setSavedMessage('')
+    document.getElementById('product-name')?.focus()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function cancelEdit() {
+    setEditingId(null)
+    setName('')
+    setBrand('')
+    setPurchaseDate('')
+    setWarrantyMonths('')
+    setErrors({})
+  }
+
+  function deleteProduct(product: Product) {
+    setProducts((current) =>
+      current.filter((item) => item.id !== product.id),
+    )
+    if (editingId === product.id) cancelEdit()
+    setDeletingId(null)
+    setSavedMessage(`${product.name} deleted.`)
   }
 
   return (
@@ -130,7 +207,7 @@ export default function App() {
         className="mb-6 rounded-2xl border border-sky-100 bg-white p-5 shadow-sm sm:p-6"
       >
         <h2 id="add-product-heading" className="text-lg font-semibold text-slate-900">
-          Add a product
+          {editingId ? 'Edit product' : 'Add a product'}
         </h2>
         <form className="mt-4 space-y-4" onSubmit={handleSubmit} noValidate>
           <div>
@@ -233,12 +310,23 @@ export default function App() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            className="w-full rounded-lg bg-sky-700 px-4 py-2 font-medium text-white hover:bg-sky-800 sm:w-auto"
-          >
-            Save product
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="submit"
+              className="min-h-11 w-full rounded-lg bg-sky-700 px-4 py-2 font-medium text-white hover:bg-sky-800 sm:w-auto"
+            >
+              {editingId ? 'Save changes' : 'Save product'}
+            </button>
+            {editingId && (
+              <button
+                type="button"
+                onClick={cancelEdit}
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-800 hover:bg-slate-50 sm:w-auto"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
           {savedMessage && (
             <p role="status" className="text-sm font-medium text-green-800">
               {savedMessage}
@@ -251,6 +339,38 @@ export default function App() {
         <h2 id="products-heading" className="mb-3 text-lg font-semibold text-slate-900">
           Your products
         </h2>
+        {products.length > 0 && (
+          <div className="mb-3">
+            <label className={labelClass} htmlFor="product-search">
+              Search by name
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="product-search"
+                className={`${inputClass} min-h-11`}
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Example: earbuds"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="min-h-11 shrink-0 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            {query && (
+              <p role="status" className="mt-2 text-sm text-slate-600">
+                {visibleProducts.length} of {products.length}{' '}
+                {products.length === 1 ? 'product' : 'products'} match.
+              </p>
+            )}
+          </div>
+        )}
         {products.length === 0 ? (
           <div className="rounded-2xl border border-sky-100 bg-white p-6 text-center shadow-sm">
             <div
@@ -264,20 +384,49 @@ export default function App() {
               Add your first product above. It is saved only on this device.
             </p>
           </div>
+        ) : visibleProducts.length === 0 ? (
+          <div className="rounded-2xl border border-sky-100 bg-white p-6 text-center shadow-sm">
+            <p className="font-semibold text-slate-900">
+              No product matches "{search.trim()}"
+            </p>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-600">
+              Check the spelling, or clear the search to see all your
+              products.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              className="mt-4 min-h-11 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-medium text-sky-800 hover:bg-sky-100"
+            >
+              Clear search
+            </button>
+          </div>
         ) : (
           <ul className="space-y-3">
-            {products.map((product) => {
+            {visibleProducts.map((product) => {
               const expiry = expiryDate(
                 product.purchaseDate,
                 product.warrantyMonths,
               )
               const days = expiry ? remainingDays(expiry, today()) : null
+              const status = days !== null ? warrantyStatus(days) : null
               return (
                 <li
                   key={product.id}
                   className="rounded-2xl border border-sky-100 bg-white p-5 shadow-sm"
                 >
-                  <p className="font-semibold text-slate-900">{product.name}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 font-semibold break-words text-slate-900">
+                      {product.name}
+                    </p>
+                    {status && (
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass[status]}`}
+                      >
+                        {statusLabel[status]}
+                      </span>
+                    )}
+                  </div>
                   <p className="mt-1 text-sm text-slate-600">
                     {product.brand} · Bought {formatDate(product.purchaseDate)} ·{' '}
                     {product.warrantyMonths}{' '}
@@ -288,6 +437,44 @@ export default function App() {
                       Warranty ends {formatDate(expiry)} ·{' '}
                       <span className="font-medium">{remainingText(days)}</span>
                     </p>
+                  )}
+                  {deletingId === product.id ? (
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <p className="text-sm font-medium text-slate-800">
+                        Delete this product?
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => deleteProduct(product)}
+                        className="min-h-11 rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800"
+                      >
+                        Yes, delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingId(null)}
+                        className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                      >
+                        Keep it
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-4 flex gap-3">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(product)}
+                        className="min-h-11 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-medium text-sky-800 hover:bg-sky-100"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingId(product.id)}
+                        className="min-h-11 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   )}
                 </li>
               )
