@@ -12,6 +12,9 @@ Day 4 adds a status on each product card: Active, Expiring soon
 (30 days or less left) or Expired. Day 5 adds edit and delete, with a
 confirm step before a product is deleted. Day 6 adds search by
 product name, with a clear button and a message when nothing matches.
+Day 7 puts the app on two screens, Your products and Add a product,
+with an empty state that leads to the form and a clear message if
+saved products cannot be read or saved in the browser.
 
 ## What it will do
 
