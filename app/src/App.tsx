@@ -79,7 +79,7 @@ const statusClass: Record<WarrantyStatus, string> = {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400'
+  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500'
 const labelClass = 'mb-1 block text-sm font-medium text-slate-800'
 const errorClass = 'mt-1 text-sm text-red-700'
 
@@ -209,8 +209,8 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl px-4 py-8 sm:px-6">
-      <header className="mb-8">
+    <main className="mx-auto min-h-dvh w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
+      <header className="mb-6 sm:mb-8">
         <p className="text-sm font-medium text-sky-700">Personal warranty organizer</p>
         <h1 className="mt-1 text-3xl font-bold text-slate-900">Warrantly</h1>
         <p className="mt-2 text-base text-slate-600">
@@ -258,7 +258,7 @@ export default function App() {
       {screen === 'form' ? (
       <section
         aria-labelledby="add-product-heading"
-        className="mb-6 rounded-2xl border border-sky-100 bg-white p-5 shadow-sm sm:p-6"
+        className="mb-6 rounded-2xl border border-sky-100 bg-white p-4 shadow-sm sm:p-6"
       >
         <h2 id="add-product-heading" className="text-lg font-semibold text-slate-900">
           {editingId ? 'Edit product' : 'Add a product'}
@@ -382,7 +382,7 @@ export default function App() {
             )}
           </div>
           {savedMessage && (
-            <p role="status" className="text-sm font-medium text-green-800">
+            <p role="status" className="text-sm font-medium break-words text-green-800">
               {savedMessage}
             </p>
           )}
@@ -394,7 +394,7 @@ export default function App() {
           Your products
         </h2>
         {savedMessage && (
-          <p role="status" className="mb-3 text-sm font-medium text-green-800">
+          <p role="status" className="mb-3 text-sm font-medium break-words text-green-800">
             {savedMessage}
           </p>
         )}
@@ -406,7 +406,7 @@ export default function App() {
             <div className="flex gap-2">
               <input
                 id="product-search"
-                className={`${inputClass} min-h-11`}
+                className={`${inputClass} min-h-11 min-w-0 flex-1`}
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -431,7 +431,7 @@ export default function App() {
           </div>
         )}
         {products.length === 0 ? (
-          <div className="rounded-2xl border border-sky-100 bg-white p-6 text-center shadow-sm">
+          <div className="rounded-2xl border border-sky-100 bg-white p-5 text-center shadow-sm sm:p-6">
             <div
               aria-hidden="true"
               className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-sky-50 text-2xl"
@@ -452,8 +452,8 @@ export default function App() {
             </button>
           </div>
         ) : visibleProducts.length === 0 ? (
-          <div className="rounded-2xl border border-sky-100 bg-white p-6 text-center shadow-sm">
-            <p className="font-semibold text-slate-900">
+          <div className="rounded-2xl border border-sky-100 bg-white p-5 text-center shadow-sm sm:p-6">
+            <p className="font-semibold break-words text-slate-900">
               No product matches "{search.trim()}"
             </p>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-600">
@@ -480,7 +480,7 @@ export default function App() {
               return (
                 <li
                   key={product.id}
-                  className="rounded-2xl border border-sky-100 bg-white p-5 shadow-sm"
+                  className="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm sm:p-5"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <p className="min-w-0 font-semibold break-words text-slate-900">
@@ -494,7 +494,7 @@ export default function App() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-1 text-sm break-words text-slate-600">
                     {product.brand} · Bought {formatDate(product.purchaseDate)} ·{' '}
                     {product.warrantyMonths}{' '}
                     {product.warrantyMonths === 1 ? 'month' : 'months'} warranty
@@ -526,7 +526,7 @@ export default function App() {
                       </button>
                     </div>
                   ) : (
-                    <div className="mt-4 flex gap-3">
+                    <div className="mt-4 flex flex-wrap gap-3">
                       <button
                         type="button"
                         onClick={() => startEdit(product)}
