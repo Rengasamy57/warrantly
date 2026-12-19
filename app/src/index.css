@@ -4,6 +4,13 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: #f0f7fd;
   color: #0f172a;
+  /* stop phones inflating text when turned sideways */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+label {
+  cursor: pointer;
 }
 
 button,
