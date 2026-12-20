@@ -14,7 +14,11 @@ confirm step before a product is deleted. Day 6 adds search by
 product name, with a clear button and a message when nothing matches.
 Day 7 puts the app on two screens, Your products and Add a product,
 with an empty state that leads to the form and a clear message if
-saved products cannot be read or saved in the browser.
+saved products cannot be read or saved in the browser. Day 8 checks
+the layout on phone screens. Day 9 adds date tests in
+`app/warranty-tests.mjs` (run `node warranty-tests.mjs` inside
+`app`): leap years, 12, 24 and 36 month warranties, and the
+Active, Expiring soon and Expired boundaries.
 
 ## What it will do
 
